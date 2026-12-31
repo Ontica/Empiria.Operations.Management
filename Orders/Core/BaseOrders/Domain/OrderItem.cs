@@ -453,8 +453,13 @@ namespace Empiria.Orders {
 
 
     public virtual void Delete() {
-      Assertion.Require(Status != EntityStatus.Deleted && Status != EntityStatus.Closed,
-                  $"No se puede eliminar un elemento que está en estado {Status.GetName()}.");
+
+      Assertion.Require(Status != EntityStatus.Deleted &&
+                        Status != EntityStatus.Closed,
+                        $"No se puede eliminar un elemento que está en estado {Status.GetName()}.");
+
+      Assertion.Require(!Budget.IsPastYear,
+                        "No se puede eliminar un concepto de un ejercicio presupuestal anterior.");
 
       Status = EntityStatus.Deleted;
 
@@ -500,8 +505,18 @@ namespace Empiria.Orders {
 
     internal protected virtual void Update(OrderItemFields fields) {
       Assertion.Require(fields, nameof(fields));
-      Assertion.Require(Status != EntityStatus.Closed && Status != EntityStatus.Deleted,
-                       $"No se puede modificar un elemento que está en estado {Status.GetName()}.");
+
+      Assertion.Require(Status != EntityStatus.Closed &&
+                        Status != EntityStatus.Deleted,
+                        $"No se puede modificar un elemento que está en estado {Status.GetName()}.");
+
+      Assertion.Require(IsNew || !Budget.IsPastYear,
+                        "No se puede modificar un concepto de un ejercicio presupuestal anterior.");
+
+      var budget = Patcher.Patch(fields.BudgetUID, Order.BaseBudget);
+
+      Assertion.Require(!budget.IsPastYear,
+                        "No se puede asignar un concepto a un ejercicio presupuestal anterior.");
 
       Product = Patcher.Patch(fields.ProductUID, Product.Empty);
       ProductCode = Patcher.PatchClean(fields.ProductCode, Product.InternalCode);
@@ -620,9 +635,15 @@ namespace Empiria.Orders {
 
 
     internal protected virtual void UpdateQuantity(decimal quantity) {
+
+      Assertion.Require(!Budget.IsPastYear,
+                       "No se puede modificar la cantidad de un concepto " +
+                       "de un ejercicio presupuestal anterior.");
+
       Assertion.Require(quantity > 0, $"La cantidad debe de ser mayor que 0.");
 
-      Assertion.Require(Status != EntityStatus.Closed && Status != EntityStatus.Deleted,
+      Assertion.Require(Status != EntityStatus.Closed &&
+                        Status != EntityStatus.Deleted,
                         $"No se puede modificar un elemento que está en estado {Status.GetName()}.");
 
       this.Quantity = quantity;
