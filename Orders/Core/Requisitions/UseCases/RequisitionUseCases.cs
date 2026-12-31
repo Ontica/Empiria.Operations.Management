@@ -151,7 +151,7 @@ namespace Empiria.Orders.UseCases {
 
       var item = requisition.GetItem<PayableOrderItem>(itemUID);
 
-      EnsureCanEditItem(item, true);
+      EnsureCanEditItem(item);
 
       requisition.Items.Remove(item);
 
@@ -222,9 +222,10 @@ namespace Empiria.Orders.UseCases {
 
       var item = requisition.GetItem<PayableOrderItem>(itemUID);
 
-      EnsureCanEditItem(item, false);
+      EnsureCanEditItem(item);
 
-      EnsureCanUpdateItem(requisition, item, BudgetAccount.Parse(fields.BudgetAccountUID));
+      EnsureCanUpdateItem(requisition, item,
+                          BudgetAccount.Parse(fields.BudgetAccountUID));
 
       item.Update(fields);
 
@@ -277,7 +278,7 @@ namespace Empiria.Orders.UseCases {
     }
 
 
-    private void EnsureCanEditItem(PayableOrderItem item, bool toDelete) {
+    private void EnsureCanEditItem(PayableOrderItem item) {
 
       var budgetTxn = item.BudgetEntry.Transaction;
 

@@ -11,7 +11,6 @@
 using System.Linq;
 
 using Empiria.Financial;
-using Empiria.Parties;
 using Empiria.StateEnums;
 
 using Empiria.Billing;
@@ -127,6 +126,7 @@ namespace Empiria.Orders {
 
 
     public bool CanEditDocuments() {
+
       return (CanEditItems() || CanRequestPayment()) && _order.Status != EntityStatus.Suspended;
     }
 
@@ -149,6 +149,10 @@ namespace Empiria.Orders {
 
       if (!skipCommits && _isPayable && !(_order is ContractOrder) &&
           GetBudgetTransactions(BudgetOperationType.Commit).Any(x => x.IsClosed)) {
+        return false;
+      }
+
+      if (_order.HasOnlyPastYearBudgets) {
         return false;
       }
 
@@ -299,25 +303,6 @@ namespace Empiria.Orders {
       }
 
       return ((PayableOrder) _order).GetProvisionData().CanRequest;
-    }
-
-
-    internal bool IsBudgetManager() {
-
-      string BUDGET_AUTHORIZER = "budget-authorizer";
-      string BUDGET_MANAGER = "budget-manager";
-
-      var currentUser = Party.ParseWithContact(ExecutionServer.CurrentContact);
-
-      var securityRoles = currentUser.GetSecurityRoles()
-                                     .SelectDistinct(x => x.NamedKey);
-
-      if (securityRoles.Contains(BUDGET_AUTHORIZER) ||
-          securityRoles.Contains(BUDGET_MANAGER)) {
-        return true;
-      }
-
-      return false;
     }
 
     #region Helpers
