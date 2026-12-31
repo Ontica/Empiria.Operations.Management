@@ -126,7 +126,7 @@ namespace Empiria.Orders.Contracts.UseCases {
 
       ContractItem contractItem = contract.GetItem(contractItemUID);
 
-      EnsureCanEditItem(contractItem, true);
+      EnsureCanEditItem(contractItem);
 
       contract.RemoveItem(contractItem);
 
@@ -188,7 +188,7 @@ namespace Empiria.Orders.Contracts.UseCases {
 
       ContractItem contractItem = contract.GetItem(contractItemUID);
 
-      EnsureCanEditItem(contractItem, false);
+      EnsureCanEditItem(contractItem);
 
       contract.UpdateItem(contractItem, fields);
 
@@ -198,13 +198,9 @@ namespace Empiria.Orders.Contracts.UseCases {
     }
 
 
-    private void EnsureCanEditItem(ContractItem item, bool toDelete) {
+    private void EnsureCanEditItem(ContractItem item) {
 
       var budgetTxn = item.BudgetEntry.Transaction;
-
-      if (!toDelete && budgetTxn.WasReopened && item.Order.Rules.IsBudgetManager()) {
-        return;
-      }
 
       if (budgetTxn.InProcess || budgetTxn.IsClosed) {
         Assertion.RequireFail("No se puede modificar o eliminar un elemento de un contrato que " +

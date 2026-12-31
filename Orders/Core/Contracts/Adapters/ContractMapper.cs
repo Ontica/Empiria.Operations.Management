@@ -72,17 +72,11 @@ namespace Empiria.Orders.Contracts.Adapters {
 
     static private OrderActions MapActions(Contract contract, OrderRules rules) {
 
-      var canEditItems = rules.CanEditItems();
-
-      if (rules.IsBudgetManager()) {
-        canEditItems = true;
-      }
-
       return new OrderActions {
         CanActivate = rules.CanActivate(),
         CanDelete = rules.CanDelete(),
         CanEditDocuments = rules.CanEditDocuments(),
-        CanEditItems = canEditItems,
+        CanEditItems = rules.CanEditItems(),
         CanSuspend = rules.CanSuspend(),
         CanUpdate = rules.CanUpdate(),
         CanCommitBudget = rules.CanCommitBudget(),

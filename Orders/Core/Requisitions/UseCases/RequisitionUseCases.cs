@@ -281,10 +281,6 @@ namespace Empiria.Orders.UseCases {
 
       var budgetTxn = item.BudgetEntry.Transaction;
 
-      if (!toDelete && budgetTxn.WasReopened && item.Order.Rules.IsBudgetManager()) {
-        return;
-      }
-
       if (budgetTxn.InProcess || budgetTxn.IsClosed) {
         Assertion.RequireFail("No se puede modificar o eliminar un elemento de una requisición que " +
                               "tenga una suficiencia presupuestal " +

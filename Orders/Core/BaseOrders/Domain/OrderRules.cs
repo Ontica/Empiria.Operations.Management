@@ -46,7 +46,8 @@ namespace Empiria.Orders {
 
 
     public bool CanActivate() {
-      return _order.Status == EntityStatus.Suspended;
+      return !_order.HasOnlyPastYearBudgets &&
+              _order.Status == EntityStatus.Suspended;
     }
 
 
@@ -98,6 +99,12 @@ namespace Empiria.Orders {
 
 
     public bool CanDelete() {
+
+      if (_order.HasOnlyPastYearBudgets ||
+          _order.HasPastYearItems) {
+        return false;
+      }
+
       return (_order.Status == EntityStatus.Pending || _order.Status == EntityStatus.Active) &&
              _bills.Count == 0 &&
              _budgetTransations.Count == 0 &&
@@ -238,12 +245,15 @@ namespace Empiria.Orders {
 
 
     public bool CanSuspend() {
-      return CanEditItems() && _order.Status != EntityStatus.Suspended;
+      return !_order.HasPastYearItems &&
+             CanEditItems() &&
+             _order.Status != EntityStatus.Suspended;
     }
 
 
     public bool CanUpdate() {
-      return CanEditItems();
+      return !_order.HasPastYearItems &&
+             CanEditItems();
     }
 
 
@@ -300,7 +310,7 @@ namespace Empiria.Orders {
       var currentUser = Party.ParseWithContact(ExecutionServer.CurrentContact);
 
       var securityRoles = currentUser.GetSecurityRoles()
-                                      .SelectDistinct(x => x.NamedKey);
+                                     .SelectDistinct(x => x.NamedKey);
 
       if (securityRoles.Contains(BUDGET_AUTHORIZER) ||
           securityRoles.Contains(BUDGET_MANAGER)) {
