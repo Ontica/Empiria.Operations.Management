@@ -522,6 +522,32 @@ namespace Empiria.Orders {
       }
     }
 
+
+    public bool HasOnlyPastYearBudgets {
+      get {
+        if (BudgetType == BudgetType.None) {
+          return false;
+        }
+
+        var budgets = Budgets.FindAll(x => x.IsBudgetable);
+
+        if (budgets.Count == 0) {
+          return BaseBudget.IsPastYear;
+        }
+
+        return budgets.All(x => x.IsPastYear);
+      }
+    }
+
+
+    public bool HasPastYearItems {
+      get {
+        return Items.GetItems()
+                    .Any(x => x.Budget.IsPastYear);
+      }
+    }
+
+
     #endregion Properties
 
     #region IBudgetable interface implementation
@@ -705,7 +731,7 @@ namespace Empiria.Orders {
 
     internal protected virtual void Update(OrderFields fields) {
       Assertion.Require(fields, nameof(fields));
-      
+
       if (fields.RequisitionUID.Length != 0 && Requisition.UID != fields.RequisitionUID) {
         Assertion.Require(Items.Count == 0,
           $"No se puede cambiar la requisición ya que este elemento tiene {Items.Count} concepto(s).");
