@@ -586,8 +586,13 @@ namespace Empiria.Orders {
         return;
       }
 
-      Assertion.Require(Status == EntityStatus.Pending || Status == EntityStatus.Suspended,
-                  $"No se puede activar una orden que no está pendiente o suspendida.");
+      Assertion.Require(Status == EntityStatus.Pending ||
+                        Status == EntityStatus.Suspended,
+                        $"No se puede activar una orden que no está pendiente o suspendida.");
+
+      Assertion.Require(!HasOnlyPastYearBudgets,
+                        "No se puede activar una orden que corresponde " +
+                        "a ejercicios presupuestales anteriores.");
 
       RequestedTime = DateTime.Now;
       Status = EntityStatus.Active;
@@ -599,8 +604,13 @@ namespace Empiria.Orders {
 
 
     internal protected virtual void Authorization() {
+
       Assertion.Require(Status == EntityStatus.Pending,
-                  $"No se puede autorizar una orden que está en estado {Status.GetName()}: {Id}.");
+                        $"No se puede autorizar una orden que está en estado {Status.GetName()}: {Id}.");
+
+      Assertion.Require(!HasOnlyPastYearBudgets,
+                        "No se puede autorizar una orden que corresponde " +
+                        "a ejercicios presupuestales anteriores.");
 
       Status = EntityStatus.Active;
       AuthorizationTime = DateTime.Now;
@@ -708,8 +718,15 @@ namespace Empiria.Orders {
 
 
     public virtual void Open() {
-      Assertion.Require(Status == EntityStatus.Active || Status == EntityStatus.Closed,
-                  $"No se puede abrir una orden que está en estado {Status.GetName()}: {Id}.");
+
+      Assertion.Require(Status == EntityStatus.Active ||
+                        Status == EntityStatus.Closed,
+                        $"No se puede abrir una orden que está en estado {Status.GetName()}: {Id}.");
+
+
+      Assertion.Require(!HasOnlyPastYearBudgets && !HasPastYearItems,
+                        "No se puede reabrir una orden que contiene " +
+                        "información de ejercicios presupuestales anteriores.");
 
       Status = EntityStatus.Pending;
       ClosedBy = Party.Empty;
