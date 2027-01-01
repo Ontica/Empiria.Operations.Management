@@ -10,6 +10,10 @@
 
 using Xunit;
 
+using System.Linq;
+
+using Empiria.StateEnums;
+
 using Empiria.Orders;
 using Empiria.Orders.Adapters;
 
@@ -34,6 +38,27 @@ namespace Empiria.Tests.Orders {
       Assert.NotNull(sut.CostObject);
       Assert.NotNull(sut.Provider);
     }
+
+
+    [Fact]
+    public void Should_Reject_Deleting_A_Past_Year_Order_Item() {
+      var items = Order.GetFullList<Order>()
+                       .SelectMany(x => x.GetItems<OrderItem>());
+
+      var sut = items.First(x => x.Budget.IsPastYear &&
+                                 x.Status != EntityStatus.Closed &&
+                                 x.Status != EntityStatus.Deleted);
+
+      var originalStatus = sut.Status;
+
+      var exception = Assert.Throws<AssertionFailsException>(() => sut.Delete());
+
+      Assert.Contains("ejercicio presupuestal anterior",
+                      exception.Message);
+
+      Assert.Equal(originalStatus, sut.Status);
+    }
+
 
     [Fact]
     public void Should_Parse_OrderItem() {
