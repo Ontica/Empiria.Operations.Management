@@ -145,6 +145,8 @@ namespace Empiria.Orders.Contracts {
 
       fields.EnsureValid();
 
+      EnsureCanUpdateBudgetingYear(fields);
+
       OrderNo = Patcher.Patch(fields.ContractNo, "Sin número asignado");
       SignDate = fields.SignDate.HasValue ? fields.SignDate.Value : ExecutionServer.DateMaxValue;
 

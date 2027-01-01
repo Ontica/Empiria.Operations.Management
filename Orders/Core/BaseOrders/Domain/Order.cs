@@ -749,12 +749,15 @@ namespace Empiria.Orders {
     internal protected virtual void Update(OrderFields fields) {
       Assertion.Require(fields, nameof(fields));
 
-      if (fields.RequisitionUID.Length != 0 && Requisition.UID != fields.RequisitionUID) {
+      if (fields.RequisitionUID.Length != 0 &&
+          Requisition.UID != fields.RequisitionUID) {
         Assertion.Require(Items.Count == 0,
-          $"No se puede cambiar la requisición ya que este elemento tiene {Items.Count} concepto(s).");
+          $"No se puede cambiar la requisición ya que esta orden tiene {Items.Count} concepto(s).");
       }
 
       fields.EnsureValid();
+
+      EnsureCanUpdateBudgetingYear(fields);
 
       Category = Patcher.Patch(fields.CategoryUID, Category);
 
@@ -805,6 +808,20 @@ namespace Empiria.Orders {
     #endregion Methods
 
     #region Helpers
+
+    protected void EnsureCanUpdateBudgetingYear(OrderFields fields) {
+
+      Assertion.Require(!HasOnlyPastYearBudgets && !HasPastYearItems,
+                        "No se puede modificar una orden que contiene " +
+                        "información de ejercicios presupuestales anteriores.");
+
+      var budgets = fields.Budgets.Select(x => Budget.Parse(x));
+
+      Assertion.Require(!budgets.Any(x => x.IsPastYear),
+                        "No se pueden asignar a una orden presupuestos " +
+                        "de ejercicios presupuestales anteriores.");
+    }
+
 
     private int GetMonthsDuration() {
       return YearMonth.GetMonths(StartDate, EndDate);
